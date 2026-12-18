@@ -1,7 +1,7 @@
 # MeowKO Token Widget
 
-A small Windows edge widget that shows how much of your AI plan limits you have used, and when they reset:
-**Claude Code, Codex and Antigravity**.
+**A lightweight, fast AI usage widget for Windows.** It shows how much of your **Claude Code, Codex and Antigravity** plan
+limits you have used, and when they reset, right at the edge of your screen. It's free and open source.
 
 <p align="center">
   <img src="docs/images/tab.png" width="72" alt="The edge tab: one row per tool with the % used of its closest limit">
@@ -15,6 +15,20 @@ Hover at the right edge of the screen → a tab slides out showing each tool and
 Click it → a panel with every limit. Hover the icon rail → labels slide out.
 Right-click the tab → *Pin tab*, *Refresh now*, *Settings…*, *Quit*. *Pin tab* (or the pin button in the panel header) keeps
 the tab on screen so your usage is always in view.
+
+## Light and fast
+
+It stays out of sight until you move the mouse to the edge, and it's a native Windows app with no browser engine inside.
+
+| | Version 0.1.1 on a Windows 11 PC |
+|---|---|
+| Memory | about 20 MB while it waits, 40 MB with the panel open (as Task Manager counts it) |
+| CPU while it waits | about 0.5 % of one core |
+| Startup | under half a second |
+| Download | 16 MB, no installer |
+
+Your numbers can differ a little. They don't include Google's own `agy` tool, which the widget runs briefly to read your
+Antigravity usage.
 
 ## Install
 
