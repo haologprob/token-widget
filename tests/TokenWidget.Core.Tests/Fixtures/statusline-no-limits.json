@@ -1,0 +1,8 @@
+{
+  "session_id": "00000000-1111-2222-3333-444444444444",
+  "transcript_path": "C:/Users/example/.claude/projects/demo/00000000.jsonl",
+  "cwd": "C:/work/demo",
+  "model": { "id": "claude-example", "display_name": "Example" },
+  "version": "2.1.348",
+  "cost": { "total_cost_usd": 0, "total_duration_ms": 10 }
+}

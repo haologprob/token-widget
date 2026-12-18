@@ -1,0 +1,15 @@
+{
+  "session_id": "00000000-1111-2222-3333-444444444444",
+  "transcript_path": "C:/Users/example/.claude/projects/demo/00000000.jsonl",
+  "cwd": "C:/work/demo",
+  "model": { "id": "claude-example", "display_name": "Example" },
+  "workspace": { "current_dir": "C:/work/demo", "project_dir": "C:/work/demo" },
+  "version": "2.1.348",
+  "output_style": { "name": "default" },
+  "cost": { "total_cost_usd": 0.42, "total_duration_ms": 1000 },
+  "context_window": { "used_percentage": 12 },
+  "rate_limits": {
+    "five_hour": { "used_percentage": 23.5, "resets_at": 1738425600 },
+    "seven_day": { "used_percentage": 41.2, "resets_at": 1738857600 }
+  }
+}

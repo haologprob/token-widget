@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TokenWidget.App/TokenWidget.App.csproj" />
+    <Project Path="src/TokenWidget.Core/TokenWidget.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TokenWidget.Core.Tests/TokenWidget.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/TokenWidget.Probe/TokenWidget.Probe.csproj" />
+    <Project Path="tools/TokenWidget.Shots/TokenWidget.Shots.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,1 @@
+{ "groups": [ { "name": "Gemini Models", "buckets": [ { "window": "5h", "remainingFraction": 0.25, "resetTime": "2026-01-14T15:00:00Z" } ] } ] }
