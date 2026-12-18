@@ -1,4 +1,4 @@
-# Draws the MeowKO Token Widget mark (white tile, blue MeowKO cat head: soft ears with inner ears, ring head, usage wedge) and writes Assets/icon.png (256) + Assets/icon.ico (16–256, PNG entries).
+# Draws the MeowKO Token Widget mark (white tile, near-black MeowKO cat whose eyes are ">" and a blue usage gauge) and writes Assets/icon.png (256) + Assets/icon.ico (16–256, PNG entries).
 param([string]$OutDir = (Join-Path $PSScriptRoot "..\src\TokenWidget.App\Assets"))
 Add-Type -AssemblyName System.Drawing
 function New-Mark([int]$size) {
@@ -13,18 +13,24 @@ function New-Mark([int]$size) {
     $tile.AddArc($e - $r, $e - $r, $r, $r, 0, 90); $tile.AddArc($o, $e - $r, $r, $r, 90, 90); $tile.CloseFigure()
     $g.FillPath([System.Drawing.Brushes]::White, $tile)
     $g.DrawPath((New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#D1D1D6')), 8), $tile)
-    function Fill-Ears($pts, [string]$hex, [float]$width) {
-        $c = [System.Drawing.ColorTranslator]::FromHtml($hex)
-        $pen = New-Object System.Drawing.Pen $c, $width; $pen.LineJoin = 'Round'
-        foreach ($tri in $pts) {
-            $p = [System.Drawing.PointF[]]@($tri | ForEach-Object { New-Object System.Drawing.PointF $_[0], $_[1] })
-            $g.FillPolygon((New-Object System.Drawing.SolidBrush $c), $p); $g.DrawPolygon($pen, $p)
-        }
+    function Color([string]$hex) { [System.Drawing.ColorTranslator]::FromHtml($hex) }
+    function Fill-Triangle($tri, $color, [float]$width) {
+        $pen = New-Object System.Drawing.Pen $color, $width; $pen.LineJoin = 'Round'
+        $p = [System.Drawing.PointF[]]@($tri | ForEach-Object { New-Object System.Drawing.PointF $_[0], $_[1] })
+        $g.FillPolygon((New-Object System.Drawing.SolidBrush $color), $p); $g.DrawPolygon($pen, $p)
     }
-    Fill-Ears @(@(@(152,196),@(162,112),@(214,158)), @(@(360,196),@(350,112),@(298,158))) '#007AFF' 48
-    Fill-Ears @(@(@(172,172),@(177,136),@(200,157)), @(@(340,172),@(335,136),@(312,157))) '#9CC9FF' 14
-    $g.DrawEllipse((New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#007AFF')), 56), 144, 178, 224, 224)
-    $g.FillPie((New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#9CC9FF'))), 188, 222, 136, 136, 270, 90)
+    $cat = Color '#1D1D1F'; $white = [System.Drawing.Color]::White
+    Fill-Triangle @(@(134,222),@(146,124),@(214,192)) $cat 44
+    Fill-Triangle @(@(378,222),@(366,124),@(298,192)) $cat 44
+    $head = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $head.AddBezier(96, 296, 96, 204, 160, 176, 256, 176); $head.AddBezier(256, 176, 352, 176, 416, 204, 416, 296)
+    $head.AddBezier(416, 296, 416, 388, 352, 416, 256, 416); $head.AddBezier(256, 416, 160, 416, 96, 388, 96, 296); $head.CloseFigure()
+    $g.FillPath((New-Object System.Drawing.SolidBrush $cat), $head)
+    Fill-Triangle @(@(245,342),@(267,342),@(256,354)) $white 10
+    $eye = New-Object System.Drawing.Pen $white, 26; $eye.StartCap = 'Round'; $eye.EndCap = 'Round'; $eye.LineJoin = 'Round'
+    $g.DrawLines($eye, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 164, 254), (New-Object System.Drawing.PointF 208, 286), (New-Object System.Drawing.PointF 164, 318)))
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush (Color '#355879')), 286, 244, 84, 84)
+    $g.FillPie((New-Object System.Drawing.SolidBrush (Color '#5AB0FF')), 286, 244, 84, 84, 0, 270)
     $g.Dispose(); return $bmp
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null

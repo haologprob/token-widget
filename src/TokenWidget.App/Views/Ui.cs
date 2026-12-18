@@ -45,6 +45,8 @@ static class Ui
             },
         };
 
+    private static readonly IBrush Cat = B("#1D1D1F");
+
     public static Control Logo(double size) => new Viewbox
     {
         Width = size, Height = size,
@@ -54,19 +56,25 @@ static class Ui
             Children =
             {
                 new Border { Width = 512, Height = 512, CornerRadius = new CornerRadius(112), Background = Brushes.White, BorderBrush = B("#D1D1D6"), BorderThickness = new Thickness(8) },
-                // MeowKO's cat head in blue on a white tile: soft ears with soft-blue insides, the head a ring, a usage wedge inside.
+                // MeowKO's cat, near-black on a white tile. Its eyes read ">" and "O"; here the O is a blue usage gauge.
                 new Path
                 {
-                    Data = Geometry.Parse("M152 196L162 112L214 158Z M360 196L350 112L298 158Z"), Fill = Accent,
-                    Stroke = Accent, StrokeThickness = 48, StrokeJoin = PenLineJoin.Round,
+                    Data = Geometry.Parse("M134 222L146 124L214 192Z M378 222L366 124L298 192Z"), Fill = Cat,
+                    Stroke = Cat, StrokeThickness = 44, StrokeJoin = PenLineJoin.Round,
+                },
+                new Path { Data = Geometry.Parse("M96 296C96 204 160 176 256 176S416 204 416 296S352 416 256 416S96 388 96 296Z"), Fill = Cat },
+                new Path
+                {
+                    Data = Geometry.Parse("M245 342L267 342L256 354Z"), Fill = Brushes.White,
+                    Stroke = Brushes.White, StrokeThickness = 10, StrokeJoin = PenLineJoin.Round,
                 },
                 new Path
                 {
-                    Data = Geometry.Parse("M172 172L177 136L200 157Z M340 172L335 136L312 157Z"), Fill = B("#9CC9FF"),
-                    Stroke = B("#9CC9FF"), StrokeThickness = 14, StrokeJoin = PenLineJoin.Round,
+                    Data = Geometry.Parse("M164 254L208 286L164 318"), Stroke = Brushes.White, StrokeThickness = 26,
+                    StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
                 },
-                new Path { Data = Geometry.Parse("M144 290A112 112 0 1 1 368 290A112 112 0 1 1 144 290Z"), Stroke = Accent, StrokeThickness = 56 },
-                new Path { Data = Geometry.Parse("M256 290L256 222A68 68 0 0 1 324 290Z"), Fill = B("#9CC9FF") },
+                new Path { Data = Geometry.Parse("M286 286A42 42 0 1 1 370 286A42 42 0 1 1 286 286Z"), Fill = B("#355879") },
+                new Path { Data = Geometry.Parse("M328 286L370 286A42 42 0 1 1 328 244Z"), Fill = B("#5AB0FF") },
             },
         },
     };
