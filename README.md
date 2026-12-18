@@ -78,7 +78,8 @@ again. If you move the folder, click **Connect** again, because Claude Code's se
 ## What it reads
 
 MeowKO Token Widget reads only what your tools hand you: Claude Code's status line feed, Codex's own session logs, and
-Antigravity's `agy usage` command. It never reads a login, token or cookie, and makes no network requests.
+Antigravity's `agy usage` command. It never reads a login, token or cookie, and makes no network
+requests of its own; `agy` goes online to ask Google for your quota.
 
 | Tool | Where the numbers come from |
 |---|---|

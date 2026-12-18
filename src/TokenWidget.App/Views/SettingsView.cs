@@ -103,6 +103,10 @@ static class SettingsView
         note.TextWrapping = TextWrapping.Wrap;
         note.Margin = new Thickness(0, 14, 0, 0);
         v.Children.Add(note);
+        var names = Ui.Text("Not affiliated with or endorsed by Anthropic, OpenAI or Google. Product names are trademarks of their owners.", 11.5, fg: Ui.Faint);
+        names.TextWrapping = TextWrapping.Wrap;
+        names.Margin = new Thickness(0, 8, 0, 0);
+        v.Children.Add(names);
         return v;
     }
 
