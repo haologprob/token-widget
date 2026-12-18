@@ -19,9 +19,6 @@ MIT License:
 BSD 3-Clause and others, as given in full below:
   ANGLE (av_libglesv2.dll), Skia (libSkiaSharp.dll), HarfBuzz (libHarfBuzzSharp.dll) and the parts they contain
 
-Microsoft's Windows SDK projections for .NET are included under the Windows SDK license terms:
-  https://aka.ms/WinSDKLicenseURL
-
 --------------------------------------------------------------------------------
 The MIT License
 --------------------------------------------------------------------------------

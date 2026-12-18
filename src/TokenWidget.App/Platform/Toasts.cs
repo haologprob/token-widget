@@ -3,8 +3,6 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security;
 using Microsoft.Win32;
-using Windows.Data.Xml.Dom;
-using Windows.UI.Notifications;
 
 namespace TokenWidget.App.Platform;
 
@@ -35,9 +33,7 @@ static partial class Toasts
     {
         try
         {
-            var xml = new XmlDocument();
-            xml.LoadXml($"<toast><visual><binding template=\"ToastGeneric\"><text>{SecurityElement.Escape(title)}</text><text>{SecurityElement.Escape(body)}</text></binding></visual></toast>");
-            ToastNotificationManager.CreateToastNotifier(Aumid).Show(new ToastNotification(xml));
+            WindowsToast.Show(Aumid, WindowsToast.Xml(title, body));
         }
         catch (Exception ex)
         {

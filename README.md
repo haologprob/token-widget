@@ -20,7 +20,7 @@ the tab on screen so your usage is always in view.
 
 It stays out of sight until you move the mouse to the edge, and it's a native Windows app with no browser engine inside.
 
-| | Version 0.1.1 on a Windows 11 PC |
+| | Version 0.1.2 on a Windows 11 PC |
 |---|---|
 | Memory | about 20 MB while it waits, 40 MB with the panel open (as Task Manager counts it) |
 | CPU while it waits | about 0.5 % of one core |
