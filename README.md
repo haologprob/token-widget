@@ -16,6 +16,15 @@ Click it → a panel with every limit. Hover the icon rail → labels slide out.
 Right-click the tab → *Pin tab*, *Refresh now*, *Settings…*, *Quit*. *Pin tab* (or the pin button in the panel header) keeps
 the tab on screen so your usage is always in view.
 
+<p align="center">
+  <b>Enjoying it?</b> Please give it a ⭐ at the top of this page, or support its development.<br>
+  We really appreciate it. Thank you!
+</p>
+
+<p align="center">
+  <a href="https://buymeacoffee.com/hmeowko"><img src="docs/images/support.png" width="272" alt="Buy MeowKO a coffee"></a>
+</p>
+
 ## Light and fast
 
 It stays out of sight until you move the mouse to the edge, and it's a native Windows app with no browser engine inside.
@@ -134,6 +143,10 @@ example numbers.
 
 MeowKO Token Widget is free. If it saves you a surprise limit, you can support its development at
 [buymeacoffee.com/hmeowko](https://buymeacoffee.com/hmeowko).
+
+<p align="center">
+  <a href="https://buymeacoffee.com/hmeowko"><img src="docs/images/support.png" width="272" alt="Buy MeowKO a coffee"></a>
+</p>
 
 ## License
 
