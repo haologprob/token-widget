@@ -27,6 +27,19 @@ public class SettingsStoreTests
     }
 
     [Fact]
+    public void ClaudeCheck_OnByDefault_AlsoForOlderSettings_AndKept()
+    {
+        using var d = new TempDir();
+        var paths = new AppPaths(d.Path);
+        var store = new SettingsStore(paths);
+        Assert.Equal(ClaudeCheck.On, Settings.Default.ClaudeCheck);
+        File.WriteAllText(paths.Settings, """{"toolEnabled":{},"toolMuted":{},"refreshMinutes":7}""");
+        Assert.Equal(ClaudeCheck.On, store.Load().ClaudeCheck);
+        store.Save(Settings.Default with { ClaudeCheck = ClaudeCheck.Stopped });
+        Assert.Equal(ClaudeCheck.Stopped, store.Load().ClaudeCheck);
+    }
+
+    [Fact]
     public void Settings_RoundTrip()
     {
         using var d = new TempDir();

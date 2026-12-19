@@ -17,7 +17,7 @@ public sealed class ClaudeStatusLineSource(string handoffPath, Func<bool> isConn
         var at = now();
         if (!isConnected()) return ToolReading.Fail(ToolId, ReadingStatus.SignedOut, "Connect Claude Code in Settings", at);
         if (StatusLine.Read(handoffPath) is not { } h)
-            return ToolReading.Fail(ToolId, ReadingStatus.Unavailable, "Use Claude Code once to see your limits", at);
+            return ToolReading.Fail(ToolId, ReadingStatus.Unavailable, "Use Claude Code in a terminal to see your limits", at);
         // No limits yet: Claude Code leaves them out before a session's first reply, and always for an API-key login.
         // The two look the same here, so the text has to be true for both.
         if (h.Windows.Count == 0)
@@ -39,9 +39,9 @@ public sealed class ClaudeStatusLineSource(string handoffPath, Func<bool> isConn
 
         // The panel shows the reading's age itself, so the message leaves it out.
         if (at - h.CapturedAt > Freshness.OkWindow)
-            return new ToolReading(ToolId, null, windows, ReadingStatus.Stale, "Updates when you use Claude Code", h.CapturedAt);
+            return new ToolReading(ToolId, null, windows, ReadingStatus.Stale, "Updates when you use Claude Code in a terminal", h.CapturedAt);
         return new ToolReading(ToolId, null, windows, ReadingStatus.Ok,
-            anyReset ? "Reset · updates when you use Claude Code" : null, h.CapturedAt);
+            anyReset ? "Reset · updates when you use Claude Code in a terminal" : null, h.CapturedAt);
     }
 
     static string Label(string id) => id switch

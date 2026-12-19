@@ -43,6 +43,77 @@ public class CodexTests
         Assert.Equal(LogNewest, got.Value.CapturedAt);
     }
 
+    static (IReadOnlyList<LimitWindow> Windows, DateTimeOffset CapturedAt)? ReadLog(TempDir d, string text)
+    {
+        Directory.CreateDirectory(Path.Combine(d.Path, "sessions"));
+        File.WriteAllText(Path.Combine(d.Path, "sessions", "rollout-a.jsonl"), text);
+        return CodexSessionLogReader.ReadLatest(Path.Combine(d.Path, "sessions"), Now);
+    }
+
+    static string Filler(int length) => $$"""{"type":"response_item","payload":"{{new string('x', length)}}"}""" + "\n";
+
+    /// <summary>A busy session's log reaches tens of MB. Reading it whole took about 200 MB on every check.</summary>
+    [Fact]
+    public void LongLog_ReadsOnlyTheEnd()
+    {
+        using var d = new TempDir();
+        var text = string.Concat(Enumerable.Repeat(Filler(10_000), 1_000)) + Fixture.Read("codex-session.jsonl");
+        ReadLog(d, text); // the first call also pays for one-time setup
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var got = CodexSessionLogReader.ReadLatest(Path.Combine(d.Path, "sessions"), Now);
+        var used = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal([64.0, 22.0], got!.Value.Windows.Select(x => x.UsedPercent));
+        Assert.True(used < 500_000, $"allocated {used:N0} bytes for a {text.Length:N0}-byte log");
+    }
+
+    /// <summary>Limits can sit anywhere before the end, and lines and block edges fall wherever they fall.</summary>
+    [Theory]
+    [InlineData(1, 100)]
+    [InlineData(1, 65_000)]
+    [InlineData(1, 65_536)]
+    [InlineData(1, 300_000)]
+    [InlineData(1, 3_000_000)]
+    [InlineData(40, 9_999)]
+    [InlineData(500, 1_000)]
+    public void LimitsFarFromTheEnd_AreFound(int lines, int length)
+    {
+        using var d = new TempDir();
+        var filler = string.Concat(Enumerable.Repeat(Filler(length), lines));
+        var got = ReadLog(d, filler + Fixture.Read("codex-session.jsonl").TrimEnd() + "\n" + filler);
+        Assert.Equal([64.0, 22.0], got!.Value.Windows.Select(x => x.UsedPercent));
+        Assert.Equal(LogNewest, got.Value.CapturedAt);
+    }
+
+    /// <summary>The log is read in 64 KB blocks from its end, so put the edge of the first block all over the limits line.</summary>
+    [Fact]
+    public void LimitsLine_FoundWhereverABlockEdgeCutsIt()
+    {
+        using var d = new TempDir();
+        var line = Fixture.Read("codex-session.jsonl").Split('\n')[0].TrimEnd() + "\n";
+        int wrapper = Filler(0).Length;
+        for (int cut = -1; cut <= line.Length + 1; cut += cut is > 2 && cut < line.Length - 12 ? 9 : 1)
+            Assert.Equal(61.0, ReadLog(d, line + Filler(65_536 + cut - line.Length - wrapper))!.Value.Windows[0].UsedPercent);
+    }
+
+    /// <summary>Codex may be in the middle of writing the last line.</summary>
+    [Fact]
+    public void HalfWrittenLastLine_UsesTheOneBefore()
+    {
+        using var d = new TempDir();
+        var lines = Fixture.Read("codex-session.jsonl").Split('\n');
+        Assert.Equal(61.0, ReadLog(d, lines[0] + "\r\n" + lines[1][..120])!.Value.Windows[0].UsedPercent);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("\n")]
+    [InlineData("{\"type\":\"event_msg\"}\n")]
+    public void LogWithoutLimits_IsNull(string text)
+    {
+        using var d = new TempDir();
+        Assert.Null(ReadLog(d, text));
+    }
+
     [Fact]
     public async Task ToolId_IsCodex()
     {

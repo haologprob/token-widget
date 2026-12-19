@@ -10,14 +10,15 @@ public interface IProcessRunner
     Task<ProcessResult> RunAsync(string exe, string[] args, IDictionary<string, string> env, TimeSpan timeout, CancellationToken ct);
 }
 
-/// <summary>Runs a CLI with stdin closed, in a throwaway folder, with a timeout and an output cap.</summary>
-public sealed class ProcessRunner : IProcessRunner
+/// <summary>Runs a CLI with stdin closed, with a timeout and an output cap.</summary>
+/// <param name="folder">Always run here, for a CLI that remembers the folders it ran in. Null: a throwaway folder each time.</param>
+public sealed class ProcessRunner(string? folder = null) : IProcessRunner
 {
     const int MaxOutput = 1 << 20;
 
     public async Task<ProcessResult> RunAsync(string exe, string[] args, IDictionary<string, string> env, TimeSpan timeout, CancellationToken ct)
     {
-        var dir = Directory.CreateTempSubdirectory("tw-agy-").FullName;
+        var dir = folder is null ? Directory.CreateTempSubdirectory("tw-agy-").FullName : Directory.CreateDirectory(folder).FullName;
         try
         {
             var psi = new ProcessStartInfo(exe)
@@ -45,13 +46,15 @@ public sealed class ProcessRunner : IProcessRunner
             {
                 try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
                 if (ct.IsCancellationRequested) throw;
-                return new ProcessResult(-1, "", TimedOut: true);
+                // What it said until then still counts: the callers look there for signs of spending.
+                await Task.WhenAny(output, Task.Delay(TimeSpan.FromSeconds(2), CancellationToken.None));
+                return new ProcessResult(-1, output.IsCompletedSuccessfully ? output.Result : "", TimedOut: true);
             }
             return new ProcessResult(p.ExitCode, await output, false);
         }
         finally
         {
-            try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            if (folder is null) try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
     }
 

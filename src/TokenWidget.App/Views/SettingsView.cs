@@ -90,7 +90,31 @@ static class SettingsView
         v.Children.Add(startRow);
 
         v.Children.Add(Ui.Section("Claude Code"));
-        v.Children.Add(ClaudeConnection(claude));
+        var check = new ToggleSwitch { IsChecked = live().ClaudeCheck == ClaudeCheck.On, OnContent = null, OffContent = null, MinWidth = 0 };
+        var checkNote = Info("");
+        void ShowCheck()
+        {
+            var stopped = live().ClaudeCheck == ClaudeCheck.Stopped;
+            checkNote.Text = stopped
+                ? "Stopped, because a check used some of your plan. Turn it on to try again."
+                : "Asks Claude Code for its usage report. Uses none of your plan. Needs Claude Code for the terminal, signed in.";
+            checkNote.Foreground = stopped ? Ui.B("#B91C1C") : Ui.Muted;
+        }
+        check.IsCheckedChanged += (_, _) =>
+        {
+            Save(live() with { ClaudeCheck = check.IsChecked == true ? ClaudeCheck.On : ClaudeCheck.Off });
+            ShowCheck();
+        };
+        ShowCheck();
+        var checkRow = new DockPanel { Margin = new Thickness(0, 3) };
+        DockPanel.SetDock(check, Dock.Right);
+        checkRow.Children.Add(check);
+        checkRow.Children.Add(Ui.Text("Check in the background"));
+        v.Children.Add(checkRow);
+        v.Children.Add(checkNote);
+        var feed = ClaudeConnection(claude);
+        feed.Margin = new Thickness(0, 10, 0, 0);
+        v.Children.Add(feed);
 
         v.Children.Add(Ui.Section("Widget"));
         var actions = new WrapPanel();
@@ -99,7 +123,7 @@ static class SettingsView
         q.Foreground = Ui.B("#B91C1C");
         actions.Children.Add(q);
         v.Children.Add(actions);
-        var note = Ui.Text(AppIdentity.DisplayName + " reads only what your tools hand you. It never reads a login, token or cookie, and never sends a prompt.", 11.5, fg: Ui.Faint);
+        var note = Ui.Text(AppIdentity.DisplayName + " reads only what your tools hand you. It never reads a login, token or cookie, and never sends a prompt to an AI model.", 11.5, fg: Ui.Faint);
         note.TextWrapping = TextWrapping.Wrap;
         note.Margin = new Thickness(0, 14, 0, 0);
         v.Children.Add(note);
@@ -120,8 +144,8 @@ static class SettingsView
             if (claude.IsConnected())
             {
                 box.Children.Add(Info(claude.LastUpdate() is { } at
-                    ? $"Connected · last update {at.ToLocalTime():HH:mm}"
-                    : "Connected · waiting for Claude Code"));
+                    ? $"Status line connected · last update {at.ToLocalTime():HH:mm}"
+                    : "Status line connected · updates when you use Claude Code in a terminal"));
                 AddError(error);
                 box.Children.Add(Row(Btn("Disconnect", () => { var err = claude.Disconnect(); Show(false, err); })));
             }
@@ -135,7 +159,7 @@ static class SettingsView
             }
             else
             {
-                box.Children.Add(Info(AppIdentity.DisplayName + " reads your Claude limits from Claude Code's status line."));
+                box.Children.Add(Info(AppIdentity.DisplayName + " can also read your limits from Claude Code's status line when you use it in a terminal. Optional."));
                 AddError(error);
                 box.Children.Add(Row(Btn("Connect", () => Show(true, null))));
             }

@@ -25,15 +25,15 @@ the tab on screen so your usage is always in view.
 
 It stays out of sight until you move the mouse to the edge, and it's a native Windows app with no browser engine inside.
 
-| | Version 0.1.2 on a Windows 11 PC |
+| | Measured on a Windows 11 PC |
 |---|---|
-| Memory | about 20 MB while it waits, 40 MB with the panel open (as Task Manager counts it) |
+| Memory | 15 to 30 MB after it starts, 50 MB when you first open the panel, and 80 to 95 MB once you have used it for a while (as Task Manager counts it, on a PC with an NVIDIA card) |
 | CPU while it waits | about 0.5 % of one core |
 | Startup | under half a second |
 | Download | 16 MB, no installer |
 
-Your numbers can differ a little. They don't include Google's own `agy` tool, which the widget runs briefly to read your
-Antigravity usage.
+Your numbers can differ a little. They don't include Claude Code and Google's `agy`, which the widget runs briefly to read your
+usage. A Claude Code check takes about a second and about 135 MB while it runs, every 5 minutes unless you change that.
 
 ## Install
 
@@ -47,8 +47,9 @@ You need 64-bit Windows 11, or Windows 10 version 2004 or later. There is no ins
 
 Then set up the tools you use:
 
-* **Claude Code** (Pro or Max): in the panel, open **Settings** (the gear) → **Claude Code** → **Connect**, and confirm. Your
-  limits appear after Claude Code's next reply. [What Connect changes](#the-one-setting-it-changes).
+* **Claude Code** (Pro or Max): needs [Claude Code for the terminal](https://code.claude.com/docs/en/setup), v2.1.277 or later,
+  signed in once. After that your limits appear by themselves, also while you work in the Claude desktop app. If you only have the
+  desktop app, install the terminal version too. [How it checks](#what-it-reads).
 * **Codex:** nothing to do. Limits appear once you've used Codex.
 * **Antigravity:** needs `agy` v1.5.22 or later, signed in.
 
@@ -77,19 +78,23 @@ The old settings stay in `%APPDATA%\MeowKOTokenWidget` and `%USERPROFILE%\.meowk
 
 ## What it reads
 
-HaoLogProb Token Widget reads only what your tools hand you: Claude Code's status line feed, Codex's own session logs, and
+HaoLogProb Token Widget reads only what your tools hand you: Claude Code's `/usage` report and status line feed, Codex's own session logs, and
 Antigravity's `agy usage` command. It never reads a login, token or cookie, and makes no network
-requests of its own; `agy` goes online to ask Google for your quota.
+requests of its own; Claude Code and `agy` go online themselves to ask for your limits.
 
 | Tool | Where the numbers come from |
 |---|---|
-| Claude Code | Its status line feed, after you click **Connect** in Settings. Claude Code passes `rate_limits` (5-hour, weekly and, if you have one, spend limit) to its status line command on each update; a small relay copies only those numbers to `~\.haologprobtokenwidget\claude-statusline.json`, then runs your previous status line unchanged. Pro and Max plans only. |
+| Claude Code | Its own `/usage` report: the widget runs `claude -p "/usage"` in the background. Claude Code answers that command itself, without a model, and reports 0 tokens and no cost. Pro and Max plans only. Turn it off under Settings → *Check in the background*. |
+| Claude Code, optional | Its status line feed, after you click **Connect** in Settings; it updates only while you use Claude Code in a terminal. Claude Code passes `rate_limits` (5-hour, weekly and, if you have one, spend limit) to its status line command on each update; a small relay copies only those numbers to `~\.haologprobtokenwidget\claude-statusline.json`, then runs your previous status line unchanged. |
 | Codex | The rate-limit snapshots Codex writes into its own session logs, `~/.codex/sessions` (or `$CODEX_HOME/sessions`). |
 | Antigravity | `agy usage --json`, Google's documented command (reports 0 tokens, 0 turns). Needs agy v1.5.22+. Tracks Antigravity's own models; Settings → *Also track its Claude and GPT models* adds that group too. |
 
-Numbers update when you use the tools. A reading older than 15 minutes shows as *stale*, with when it was last seen.
+Claude Code and Antigravity are checked every few minutes; Codex's numbers update when you use it. A reading older than 15 minutes shows as *stale*, with when it was last seen.
 
-It never sends a prompt to any model and never runs a CLI in prompt mode.
+It never sends a prompt to any model. The Claude Code check uses the command line's `-p` option, but only to pass the built-in
+`/usage` command, with tools, hooks, plugins and servers switched off and a spending cap of almost nothing. If a check ever
+reports using tokens, the widget stops checking, tells you, and stays stopped until you turn it back on. Anthropic's
+documentation calls this report experimental, so a Claude Code update could break it until the widget is updated.
 
 ## The one setting it changes
 
@@ -134,6 +139,7 @@ example numbers.
 
 ## Notes
 
+* Claude Code remembers every folder it runs in, so the check always uses the same empty one: `~\.haologprobtokenwidget\claude-check`.
 * Safety latch: if `agy usage` ever reports used tokens or a model turn, the widget stops calling agy for the rest of
   the session and shows "agy usage reported model activity — stopped".
 * Settings, cache and alert history live in `%APPDATA%\HaoLogProbTokenWidget\`. The two files the relay shares with the widget

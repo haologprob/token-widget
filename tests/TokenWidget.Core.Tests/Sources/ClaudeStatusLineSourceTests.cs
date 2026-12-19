@@ -50,7 +50,7 @@ public class ClaudeStatusLineSourceTests
         using var d = new TempDir();
         var r = await Read(d, connected: true);
         Assert.Equal(ReadingStatus.Unavailable, r.Status);
-        Assert.Equal("Use Claude Code once to see your limits", r.Message);
+        Assert.Equal("Use Claude Code in a terminal to see your limits", r.Message);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class ClaudeStatusLineSourceTests
         using var d = new TempDir();
         var r = await Read(d, true, At(TimeSpan.FromHours(2), new HandoffWindow("five_hour", 23.5, In(TimeSpan.FromHours(2)))));
         Assert.Equal(ReadingStatus.Stale, r.Status);
-        Assert.Equal("Updates when you use Claude Code", r.Message);
+        Assert.Equal("Updates when you use Claude Code in a terminal", r.Message);
         Assert.Equal(23.5, Assert.Single(r.Windows).UsedPercent);
     }
 
@@ -103,7 +103,7 @@ public class ClaudeStatusLineSourceTests
             new HandoffWindow("five_hour", 88, In(TimeSpan.FromMinutes(-1))),
             new HandoffWindow("seven_day", 40, In(TimeSpan.FromDays(2)))));
         Assert.Equal(ReadingStatus.Ok, r.Status);
-        Assert.Equal("Reset · updates when you use Claude Code", r.Message);
+        Assert.Equal("Reset · updates when you use Claude Code in a terminal", r.Message);
         Assert.Equal(0, r.Windows[0].UsedPercent);
         Assert.Null(r.Windows[0].ResetsAt);
         Assert.Equal(40, r.Windows[1].UsedPercent);
@@ -126,6 +126,6 @@ public class ClaudeStatusLineSourceTests
         File.WriteAllText(d.File("claude-statusline.json"), "{\"capt");
         var r = await Read(d, connected: true);
         Assert.Equal(ReadingStatus.Unavailable, r.Status);
-        Assert.Equal("Use Claude Code once to see your limits", r.Message);
+        Assert.Equal("Use Claude Code in a terminal to see your limits", r.Message);
     }
 }

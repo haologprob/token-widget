@@ -31,6 +31,7 @@ sealed class AppHost
     readonly AlertEngine alerts;
     readonly string? fakeAlert;
     readonly ClaudeConnection claude;
+    readonly ClaudeUsageSource claudeCheck;
     RefreshScheduler scheduler = null!;
     Settings settings;
     string view = "overview";
@@ -57,6 +58,10 @@ sealed class AppHost
             ClaudeSettingsEditor.RelayCommand(
                 Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, AppIdentity.Id + ".exe"), ShellRunner.GitBashAvailable()),
             paths.ClaudeStatusLinePrevious);
+
+        claudeCheck = new ClaudeUsageSource(new ProcessRunner(paths.ClaudeCheckFolder),
+            () => ClaudeUsageSource.Find(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.GetEnvironmentVariable("PATH") ?? ""),
+            Now, () => Dispatcher.UIThread.Post(OnClaudeCheckSpent));
 
         // Countdowns tick once a second, only while the panel is open.
         ticker = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -154,7 +159,9 @@ sealed class AppHost
         try { store.Save(next); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         if (next.StartWithWindows != before.StartWithWindows && !fake) Autostart.Set(next.StartWithWindows);
         if (next.RefreshMinutes != before.RefreshMinutes) scheduler.Start(TimeSpan.FromMinutes(Math.Max(1, next.RefreshMinutes)));
-        if (next.AntigravityOtherModels != before.AntigravityOtherModels) RefreshNow(); // re-read so the change shows now
+        if (next.ClaudeCheck == ClaudeCheck.On && before.ClaudeCheck != ClaudeCheck.On) claudeCheck.Resume();
+        if (next.AntigravityOtherModels != before.AntigravityOtherModels || next.ClaudeCheck != before.ClaudeCheck)
+            RefreshNow(); // re-read so the change shows now
         if (!EnabledTools().SequenceEqual(ToolIds.All.Where(before.IsEnabled)))
         {
             UpdateRail();
@@ -162,6 +169,14 @@ sealed class AppHost
         }
         UpdateTabRows();
         SettingsChanged?.Invoke(before, next);
+    }
+
+    /// <summary>A usage check must never cost anything. If one ever does, checks stay off until the user turns them on again.</summary>
+    void OnClaudeCheckSpent()
+    {
+        SaveSettings(settings with { ClaudeCheck = ClaudeCheck.Stopped });
+        Toasts.Show(ToolIds.DisplayName(ToolIds.Claude), "A usage check used some of your plan, so the app stopped checking. See Settings.");
+        if (controller.State == Core.Shell.TabState.Open && view == "settings") Render(animate: false);
     }
 
     /// <summary>The tab's rows from what the scheduler already has: no extra reads.</summary>
@@ -181,7 +196,7 @@ sealed class AppHost
 
     IReadOnlyList<IUsageSource> RealSources() =>
     [
-        new ClaudeStatusLineSource(paths.ClaudeStatusLineHandoff, claude.IsConnected, Now),
+        new ClaudeSource(claudeCheck, new ClaudeStatusLineSource(paths.ClaudeStatusLineHandoff, claude.IsConnected, Now), () => settings.ClaudeCheck, Now),
         new CodexSource(CodexSource.DefaultHome, Now),
         new AntigravitySource(new ProcessRunner(), AntigravitySource.FindAgy(), Now, includeOtherModels: () => settings.AntigravityOtherModels),
     ];

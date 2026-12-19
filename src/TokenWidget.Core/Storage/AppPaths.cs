@@ -23,6 +23,8 @@ public sealed class AppPaths(string root, string? relayRoot = null)
     public string ClaudeStatusLineHandoff => Path.Combine(RelayRoot, "claude-statusline.json");
     /// <summary>The user's status line from before Connect (its JSON), which the relay chains and Disconnect restores.</summary>
     public string ClaudeStatusLinePrevious => Path.Combine(RelayRoot, "statusline-previous.json");
+    /// <summary>The one empty folder the Claude usage check runs in: Claude Code remembers every folder it has run in.</summary>
+    public string ClaudeCheckFolder => Path.Combine(RelayRoot, "claude-check");
     public string Settings => Path.Combine(Root, "settings.json");
     public string Cache => Path.Combine(Root, "cache.json");
     public string Alerts => Path.Combine(Root, "alerts.json");

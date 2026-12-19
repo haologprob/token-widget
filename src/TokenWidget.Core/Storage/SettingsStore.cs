@@ -4,6 +4,9 @@ using TokenWidget.Core.Model;
 
 namespace TokenWidget.Core.Storage;
 
+/// <summary>The background usage check. Stopped: it once reported spending tokens, so it stays off until the user turns it on.</summary>
+public enum ClaudeCheck { On, Off, Stopped }
+
 public sealed record Settings(
     Dictionary<string, bool> ToolEnabled,
     Dictionary<string, bool> ToolMuted,
@@ -12,7 +15,8 @@ public sealed record Settings(
     int RefreshMinutes = 5,
     bool StartWithWindows = false,
     bool ShowTabOnlyOnHover = true,
-    bool AntigravityOtherModels = false)
+    bool AntigravityOtherModels = false,
+    ClaudeCheck ClaudeCheck = ClaudeCheck.On)
 {
     /// <summary>A fresh default instance each call (the dictionaries are mutable).</summary>
     public static Settings Default => new(
