@@ -17,12 +17,8 @@ Right-click the tab → *Pin tab*, *Refresh now*, *Settings…*, *Quit*. *Pin ta
 the tab on screen so your usage is always in view.
 
 <p align="center">
-  <b>Enjoying it?</b> Please give it a ⭐ at the top of this page, or support its development.<br>
+  <b>Enjoying it?</b> Please give it a ⭐ at the top of this page.<br>
   We really appreciate it. Thank you!
-</p>
-
-<p align="center">
-  <a href="https://buymeacoffee.com/haologprob"><img src="docs/images/support.png" width="299" alt="Buy HaoLogProb a coffee"></a>
 </p>
 
 ## Light and fast
@@ -143,15 +139,6 @@ example numbers.
 * Settings, cache and alert history live in `%APPDATA%\HaoLogProbTokenWidget\`. The two files the relay shares with the widget
   live in `~\.haologprobtokenwidget\`, beside `~\.claude`, because Claude Code can run under a host that gives it a private copy
   of `%APPDATA%`.
-
-## Support
-
-HaoLogProb Token Widget is free. If it saves you a surprise limit, you can support its development at
-[Buy Me a Coffee](https://buymeacoffee.com/haologprob).
-
-<p align="center">
-  <a href="https://buymeacoffee.com/haologprob"><img src="docs/images/support.png" width="299" alt="Buy HaoLogProb a coffee"></a>
-</p>
 
 ## License
 
