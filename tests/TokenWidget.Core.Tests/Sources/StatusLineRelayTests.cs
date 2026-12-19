@@ -82,6 +82,16 @@ public class StatusLineRelayTests
     {
         using var d = new TempDir();
         var shell = new FakeShell(0, "loop");
+        var (exit, _) = Relay(Full, d.File("h.json"), """{"type":"command","command":"C:/old/HaoLogProbTokenWidget.exe --claude-statusline"}""", shell);
+        Assert.Equal(0, exit);
+        Assert.Empty(shell.Calls);
+    }
+
+    [Fact]
+    public void Relay_PreviousIsFormerNameRelay_NotChained()
+    {
+        using var d = new TempDir();
+        var shell = new FakeShell(0, "loop");
         var (exit, _) = Relay(Full, d.File("h.json"), """{"type":"command","command":"C:/old/MeowKOTokenWidget.exe --claude-statusline"}""", shell);
         Assert.Equal(0, exit);
         Assert.Empty(shell.Calls);

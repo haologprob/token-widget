@@ -14,7 +14,7 @@ public sealed record ConnectResult(bool Ok, string? Error, string? PreviousToSav
 public enum DisconnectOutcome { Restored, NotConnected, Failed }
 
 /// <summary>
-/// The one change MeowKO Token Widget ever makes to Claude Code's settings: point <c>statusLine</c> at the relay (Connect) and
+/// The one change HaoLogProb Token Widget ever makes to Claude Code's settings: point <c>statusLine</c> at the relay (Connect) and
 /// put it back exactly (Disconnect). Only the <c>statusLine</c> key is touched, through a JSON DOM, written atomically.
 /// </summary>
 public static class ClaudeSettingsEditor
@@ -26,7 +26,11 @@ public static class ClaudeSettingsEditor
     public static string DefaultPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude", "settings.json");
 
-    static string BackupPath(string settingsPath) => settingsPath + "." + AppIdentity.Id.ToLowerInvariant() + "-backup";
+    static string BackupPath(string settingsPath, string id) => settingsPath + "." + id.ToLowerInvariant() + "-backup";
+
+    /// <summary>A backup made under the former name is the older one, from before any change, so it counts.</summary>
+    static bool HasBackup(string settingsPath) =>
+        File.Exists(BackupPath(settingsPath, AppIdentity.Id)) || File.Exists(BackupPath(settingsPath, AppIdentity.FormerId));
 
     /// <summary>
     /// A command line that runs in both shells Claude Code may use. A bare forward-slash path works in Git Bash and in
@@ -71,8 +75,8 @@ public static class ClaudeSettingsEditor
 
         try
         {
-            if (File.Exists(settingsPath) && !File.Exists(BackupPath(settingsPath)))
-                File.Copy(settingsPath, BackupPath(settingsPath));
+            if (File.Exists(settingsPath) && !HasBackup(settingsPath))
+                File.Copy(settingsPath, BackupPath(settingsPath, AppIdentity.Id));
             Save(settingsPath, root);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new ConnectResult(false, WriteError(ex), null); }

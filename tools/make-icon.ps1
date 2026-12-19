@@ -1,4 +1,4 @@
-# Draws the MeowKO Token Widget mark (white tile, near-black MeowKO cat whose eyes are ">" and a blue usage gauge) and writes Assets/icon.png (256) + Assets/icon.ico (16–256, PNG entries).
+# Draws the HaoLogProb Token Widget mark (white tile, near-black cat whose eyes are ">" and a blue usage gauge) and writes Assets/icon.png (256) + Assets/icon.ico (16–256, PNG entries).
 param([string]$OutDir = (Join-Path $PSScriptRoot "..\src\TokenWidget.App\Assets"))
 Add-Type -AssemblyName System.Drawing
 function New-Mark([int]$size) {

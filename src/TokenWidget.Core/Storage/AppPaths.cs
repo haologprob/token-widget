@@ -4,13 +4,18 @@ namespace TokenWidget.Core.Storage;
 /// <param name="root">Roaming data: settings, cache, alert history.</param>
 /// <param name="relayRoot">Files the status line relay shares with the widget. The relay runs inside Claude Code, and a
 /// packaged host (the Claude desktop app) can give that a private copy of AppData, so by default these live under the
-/// user profile (<c>~/.meowkotokenwidget</c>, beside <c>~/.claude</c>). Defaults to a "relay" folder under
+/// user profile (<c>~/.haologprobtokenwidget</c>, beside <c>~/.claude</c>). Defaults to a "relay" folder under
 /// <paramref name="root"/>, which keeps test fixtures self-contained.</param>
 public sealed class AppPaths(string root, string? relayRoot = null)
 {
-    public static AppPaths Default { get; } = new(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppIdentity.Id),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "." + AppIdentity.Id.ToLowerInvariant()));
+    public static AppPaths Default { get; } = For(AppIdentity.Id);
+
+    /// <summary>Where the app kept its files under its former name.</summary>
+    public static AppPaths Former { get; } = For(AppIdentity.FormerId);
+
+    static AppPaths For(string id) => new(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), id),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "." + id.ToLowerInvariant()));
 
     public string Root { get; } = root;
     public string RelayRoot { get; } = relayRoot ?? Path.Combine(root, "relay");

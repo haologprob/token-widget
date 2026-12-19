@@ -1,4 +1,4 @@
-# Builds MeowKO Token Widget into .\publish: MeowKOTokenWidget.exe (Native AOT).
+# Builds HaoLogProb Token Widget into .\publish: HaoLogProbTokenWidget.exe (Native AOT).
 param([string]$Out = (Join-Path $PSScriptRoot "..\publish"))
 $ErrorActionPreference = 'Stop'
 $dotnet = Join-Path $env:USERPROFILE ".dotnet\dotnet.exe"

@@ -47,12 +47,12 @@ jobs:
         with:
           name: package
           path: dist
-      - run: sha256sum -c MeowKOTokenWidget-win-x64.zip.sha256
+      - run: sha256sum -c HaoLogProbTokenWidget-win-x64.zip.sha256
         working-directory: dist
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/MeowKOTokenWidget-win-x64.zip
+          subject-path: dist/HaoLogProbTokenWidget-win-x64.zip
       - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "MeowKO Token Widget ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "HaoLogProb Token Widget ${GITHUB_REF_NAME#v}" --generate-notes

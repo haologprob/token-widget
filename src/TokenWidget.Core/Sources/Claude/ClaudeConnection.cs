@@ -5,7 +5,7 @@ namespace TokenWidget.Core.Sources.Claude;
 /// settings change: the copy is written before Claude's settings, and forgotten only once the relay is gone from them.</summary>
 public sealed class ClaudeConnection(string claudeSettingsPath, string relayCommand, string previousPath)
 {
-    const string SaveError = "MeowKO Token Widget couldn't save its copy of your status line; nothing was changed.";
+    const string SaveError = AppIdentity.DisplayName + " couldn't save its copy of your status line; nothing was changed.";
 
     public string SettingsPath => claudeSettingsPath;
     public string RelayCommand => relayCommand;

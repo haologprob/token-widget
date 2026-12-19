@@ -5,7 +5,7 @@ namespace TokenWidget.Core.Tests.Sources;
 
 public class ClaudeSettingsEditorTests
 {
-    const string Relay = "C:/apps/MeowKOTokenWidget/MeowKOTokenWidget.exe --claude-statusline";
+    const string Relay = "C:/apps/HaoLogProbTokenWidget/HaoLogProbTokenWidget.exe --claude-statusline";
     const string OtherLine = """{"type":"command","command":"other-tool.cmd","padding":2,"refreshInterval":5}""";
 
     static string Settings(TempDir d) => d.File("settings.json");
@@ -66,7 +66,7 @@ public class ClaudeSettingsEditorTests
     {
         using var d = new TempDir();
         File.WriteAllText(Settings(d), $$"""{"statusLine":{{OtherLine}}}""");
-        var backup = Settings(d) + ".meowkotokenwidget-backup";
+        var backup = Settings(d) + ".haologprobtokenwidget-backup";
         ClaudeSettingsEditor.Connect(Settings(d), Relay, null);
         Assert.Equal($$"""{"statusLine":{{OtherLine}}}""", File.ReadAllText(backup));
         ClaudeSettingsEditor.Connect(Settings(d), Relay, OtherLine);
@@ -83,7 +83,7 @@ public class ClaudeSettingsEditorTests
         Assert.False(r.Ok);
         Assert.Equal("Claude Code's settings.json isn't valid JSON; nothing was changed.", r.Error);
         Assert.Equal(bytes, File.ReadAllBytes(Settings(d)));
-        Assert.False(File.Exists(Settings(d) + ".meowkotokenwidget-backup"));
+        Assert.False(File.Exists(Settings(d) + ".haologprobtokenwidget-backup"));
     }
 
     [Fact]
@@ -101,10 +101,44 @@ public class ClaudeSettingsEditorTests
     public void Connect_AfterExeMoved_KeepsSavedPrevious()
     {
         using var d = new TempDir();
-        File.WriteAllText(Settings(d), """{"statusLine":{"type":"command","command":"C:/old/MeowKOTokenWidget.exe --claude-statusline"}}""");
+        File.WriteAllText(Settings(d), """{"statusLine":{"type":"command","command":"C:/old/HaoLogProbTokenWidget.exe --claude-statusline"}}""");
         var r = ClaudeSettingsEditor.Connect(Settings(d), Relay, OtherLine);
         Assert.Equal(OtherLine, r.PreviousToSave);
         Assert.Equal(Relay, Command(Settings(d)));
+    }
+
+    const string FormerRelay = "C:/old/MeowKOTokenWidget.exe --claude-statusline";
+
+    [Fact]
+    public void Connect_OverFormerNameRelay_KeepsSavedPrevious()
+    {
+        // Otherwise the old program would be saved as the user's own status line, and Disconnect would bring it back.
+        using var d = new TempDir();
+        File.WriteAllText(Settings(d), $$$"""{"statusLine":{"type":"command","command":"{{{FormerRelay}}}"}}""");
+        var r = ClaudeSettingsEditor.Connect(Settings(d), Relay, OtherLine);
+        Assert.Equal(OtherLine, r.PreviousToSave);
+        Assert.Equal(Relay, Command(Settings(d)));
+    }
+
+    [Fact]
+    public void Disconnect_FormerNameRelay_RestoresPrevious()
+    {
+        using var d = new TempDir();
+        File.WriteAllText(Settings(d), $$$"""{"statusLine":{"type":"command","command":"{{{FormerRelay}}}"}}""");
+        Assert.Equal(DisconnectOutcome.Restored, ClaudeSettingsEditor.Disconnect(Settings(d), Relay, OtherLine));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(OtherLine), Json(Settings(d))["statusLine"]));
+    }
+
+    [Fact]
+    public void Connect_FormerBackupExists_IsTheOneKept()
+    {
+        // The older backup is from before the very first change; a second one would hold the old program's line.
+        using var d = new TempDir();
+        File.WriteAllText(Settings(d), $$$"""{"statusLine":{"type":"command","command":"{{{FormerRelay}}}"}}""");
+        File.WriteAllText(Settings(d) + ".meowkotokenwidget-backup", "original");
+        Assert.True(ClaudeSettingsEditor.Connect(Settings(d), Relay, OtherLine).Ok);
+        Assert.Equal("original", File.ReadAllText(Settings(d) + ".meowkotokenwidget-backup"));
+        Assert.False(File.Exists(Settings(d) + ".haologprobtokenwidget-backup"));
     }
 
     [Fact]
@@ -218,7 +252,7 @@ public class ClaudeSettingsEditorTests
         Assert.False(ClaudeSettingsEditor.IsConnected(Settings(d), Relay));
         File.WriteAllText(Settings(d), $$"""{"statusLine":{{OtherLine}}}""");
         Assert.False(ClaudeSettingsEditor.IsConnected(Settings(d), Relay));
-        File.WriteAllText(Settings(d), """{"statusLine":{"type":"command","command":"C:/old/MeowKOTokenWidget.exe --claude-statusline"}}""");
+        File.WriteAllText(Settings(d), """{"statusLine":{"type":"command","command":"C:/old/HaoLogProbTokenWidget.exe --claude-statusline"}}""");
         Assert.False(ClaudeSettingsEditor.IsConnected(Settings(d), Relay)); // exe moved: Connect again rewrites it
         File.WriteAllText(Settings(d), "{ nope");
         Assert.False(ClaudeSettingsEditor.IsConnected(Settings(d), Relay));

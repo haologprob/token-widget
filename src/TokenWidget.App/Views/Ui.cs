@@ -56,7 +56,7 @@ static class Ui
             Children =
             {
                 new Border { Width = 512, Height = 512, CornerRadius = new CornerRadius(112), Background = Brushes.White, BorderBrush = B("#D1D1D6"), BorderThickness = new Thickness(8) },
-                // MeowKO's cat, near-black on a white tile. Its eyes read ">" and "O"; here the O is a blue usage gauge.
+                // The brand's cat, near-black on a white tile. Its eyes read ">" and "O"; here the O is a blue usage gauge.
                 new Path
                 {
                     Data = Geometry.Parse("M134 222L146 124L214 192Z M378 222L366 124L298 192Z"), Fill = Cat,

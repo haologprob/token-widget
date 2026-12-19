@@ -7,7 +7,7 @@ namespace TokenWidget.Core.Tests.Sources;
 /// settings must never get out of step, whatever fails.</summary>
 public class ClaudeConnectionTests
 {
-    const string Relay = "C:/apps/MeowKOTokenWidget/MeowKOTokenWidget.exe --claude-statusline";
+    const string Relay = "C:/apps/HaoLogProbTokenWidget/HaoLogProbTokenWidget.exe --claude-statusline";
     const string OtherLine = """{"type":"command","command":"other-tool.cmd","padding":2}""";
 
     sealed record Paths(string Claude, string Previous);

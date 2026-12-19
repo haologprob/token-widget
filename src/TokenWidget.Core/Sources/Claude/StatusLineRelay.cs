@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace TokenWidget.Core.Sources.Claude;
 
 /// <summary>
-/// <c>MeowKOTokenWidget.exe --claude-statusline</c>: what Claude Code runs as its status line once the user clicks Connect.
+/// <c>HaoLogProbTokenWidget.exe --claude-statusline</c>: what Claude Code runs as its status line once the user clicks Connect.
 /// It saves the limit windows for the widget, then runs the user's previous status line with the same input and passes
 /// its output and exit code back, so the status line the user sees doesn't change.
 /// </summary>
@@ -47,10 +47,11 @@ public static class StatusLineRelay
         return result.ExitCode;
     }
 
-    /// <summary>True for any MeowKO Token Widget relay command, wherever its exe lives.</summary>
+    /// <summary>True for any of this app's relay commands, wherever its exe lives and under its former name too.</summary>
     public static bool IsRelayCommand(string? command) =>
         command is not null
-        && command.Contains(AppIdentity.Id + ".exe", StringComparison.OrdinalIgnoreCase)
+        && (command.Contains(AppIdentity.Id + ".exe", StringComparison.OrdinalIgnoreCase)
+            || command.Contains(AppIdentity.FormerId + ".exe", StringComparison.OrdinalIgnoreCase))
         && command.TrimEnd().EndsWith(Flag, StringComparison.Ordinal);
 
     /// <summary>The saved status line's command, when it is a command status line and not the relay itself.</summary>

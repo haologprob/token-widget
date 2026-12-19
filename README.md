@@ -1,4 +1,4 @@
-# MeowKO Token Widget
+# HaoLogProb Token Widget
 
 **A lightweight, fast AI usage widget for Windows.** It shows how much of your **Claude Code, Codex and Antigravity** plan
 limits you have used, and when they reset, right at the edge of your screen. It's free and open source.
@@ -22,7 +22,7 @@ the tab on screen so your usage is always in view.
 </p>
 
 <p align="center">
-  <a href="https://buymeacoffee.com/hmeowko"><img src="docs/images/support.png" width="272" alt="Buy MeowKO a coffee"></a>
+  <a href="https://buymeacoffee.com/haologprob"><img src="docs/images/support.png" width="299" alt="Buy HaoLogProb a coffee"></a>
 </p>
 
 ## Light and fast
@@ -43,9 +43,9 @@ Antigravity usage.
 
 You need 64-bit Windows 11, or Windows 10 version 2004 or later. There is no installer and nothing else to install.
 
-1. Download `MeowKOTokenWidget-win-x64.zip` from the [latest release](../../releases/latest).
-2. Extract the whole zip to a folder you'll keep, for example `C:\Tools\MeowKOTokenWidget`. The app needs the files beside it.
-3. Run `MeowKOTokenWidget.exe`. The app isn't signed yet, so Windows may say it "protected your PC". If you downloaded it from
+1. Download `HaoLogProbTokenWidget-win-x64.zip` from the [latest release](../../releases/latest).
+2. Extract the whole zip to a folder you'll keep, for example `C:\Tools\HaoLogProbTokenWidget`. The app needs the files beside it.
+3. Run `HaoLogProbTokenWidget.exe`. The app isn't signed yet, so Windows may say it "protected your PC". If you downloaded it from
    this repository, choose **More info → Run anyway**.
 4. Move the mouse to the right edge of your main screen and click the tab that slides out.
 
@@ -67,23 +67,27 @@ Turn off any tool you don't use under **Settings → Tools**. **Start with Windo
 **Update:** quit the widget (right-click the tab → *Quit*), replace the files in its folder with the new ones, and start it
 again. If you move the folder, click **Connect** again, because Claude Code's setting holds the app's full path.
 
+**Coming from MeowKO Token Widget (0.1.3 or earlier)?** It's the same app with a new name. Quit the old one, then start the new one:
+it copies your settings. If you use Claude Code, click **Connect** once more before you delete the old program.
+The old settings stay in `%APPDATA%\MeowKOTokenWidget` and `%USERPROFILE%\.meowkotokenwidget` until you delete them.
+
 **Uninstall:**
 
 1. In Settings, click **Disconnect** and turn off **Start with Windows**. Skipping Disconnect leaves Claude Code calling an
    app that's no longer there, and your status line stays blank until you put it back from the backup described below.
 2. Right-click the tab → *Quit*, then delete the app's folder.
-3. To remove its data too, delete `%APPDATA%\MeowKOTokenWidget` and `%USERPROFILE%\.meowkotokenwidget`. One small registry entry for
-   its notifications stays behind and does nothing: `HKCU\Software\Classes\AppUserModelId\MeowKOTokenWidget`.
+3. To remove its data too, delete `%APPDATA%\HaoLogProbTokenWidget` and `%USERPROFILE%\.haologprobtokenwidget`. One small registry entry for
+   its notifications stays behind and does nothing: `HKCU\Software\Classes\AppUserModelId\HaoLogProbTokenWidget`.
 
 ## What it reads
 
-MeowKO Token Widget reads only what your tools hand you: Claude Code's status line feed, Codex's own session logs, and
+HaoLogProb Token Widget reads only what your tools hand you: Claude Code's status line feed, Codex's own session logs, and
 Antigravity's `agy usage` command. It never reads a login, token or cookie, and makes no network
 requests of its own; `agy` goes online to ask Google for your quota.
 
 | Tool | Where the numbers come from |
 |---|---|
-| Claude Code | Its status line feed, after you click **Connect** in Settings. Claude Code passes `rate_limits` (5-hour, weekly and, if you have one, spend limit) to its status line command on each update; a small relay copies only those numbers to `~\.meowkotokenwidget\claude-statusline.json`, then runs your previous status line unchanged. Pro and Max plans only. |
+| Claude Code | Its status line feed, after you click **Connect** in Settings. Claude Code passes `rate_limits` (5-hour, weekly and, if you have one, spend limit) to its status line command on each update; a small relay copies only those numbers to `~\.haologprobtokenwidget\claude-statusline.json`, then runs your previous status line unchanged. Pro and Max plans only. |
 | Codex | The rate-limit snapshots Codex writes into its own session logs, `~/.codex/sessions` (or `$CODEX_HOME/sessions`). |
 | Antigravity | `agy usage --json`, Google's documented command (reports 0 tokens, 0 turns). Needs agy v1.5.22+. Tracks Antigravity's own models; Settings → *Also track its Claude and GPT models* adds that group too. |
 
@@ -96,10 +100,10 @@ It never sends a prompt to any model and never runs a CLI in prompt mode.
 It changes one setting in Claude Code, only when you click Connect, and Disconnect puts it back exactly.
 
 What Connect changes: `statusLine.command` in `~/.claude/settings.json` becomes
-`<path to MeowKOTokenWidget.exe> --claude-statusline`. Everything else in that file stays as it was, including your status
-line's `padding` and `refreshInterval`. Your previous status line is saved first, in `~\.meowkotokenwidget\statusline-previous.json`, and keeps
+`<path to HaoLogProbTokenWidget.exe> --claude-statusline`. Everything else in that file stays as it was, including your status
+line's `padding` and `refreshInterval`. Your previous status line is saved first, in `~\.haologprobtokenwidget\statusline-previous.json`, and keeps
 running: the relay passes it the same input and shows its output. Before the first change, a copy of the file is kept as
-`settings.json.meowkotokenwidget-backup`. If you or another tool later replace the status line, MeowKO Token Widget shows
+`settings.json.haologprobtokenwidget-backup`. If you or another tool later replace the status line, HaoLogProb Token Widget shows
 *Not connected* and leaves it alone.
 
 ## Alerts
@@ -117,14 +121,14 @@ Requires the .NET 10 SDK and Visual Studio 2022 C++ build tools (for Native AOT)
 ```powershell
 dotnet test
 powershell -ExecutionPolicy Bypass -File tools\publish.ps1
-.\publish\MeowKOTokenWidget.exe
+.\publish\HaoLogProbTokenWidget.exe
 ```
 
 `tools\package.ps1` builds the release zip into `dist\`, with the license and third-party notices. Release
 downloads are built by GitHub from this repository ([build.yml](.github/workflows/build.yml)).
 
 Debug flags: `--open` (start with the panel open), `--fake-states` (fake readings, one state per tool, stored under
-`%TEMP%\MeowKOTokenWidget-fake`; Connect there edits a test file, never your real Claude settings),
+`%TEMP%\HaoLogProbTokenWidget-fake`; Connect there edits a test file, never your real Claude settings),
 `--fake-states --fake-alert warn|crit|reset`.
 
 `dotnet run --project tools\TokenWidget.Shots -- docs\images` redraws this page's images from the app's own windows, with
@@ -136,28 +140,28 @@ example numbers.
 
 * Safety latch: if `agy usage` ever reports used tokens or a model turn, the widget stops calling agy for the rest of
   the session and shows "agy usage reported model activity — stopped".
-* Settings, cache and alert history live in `%APPDATA%\MeowKOTokenWidget\`. The two files the relay shares with the widget
-  live in `~\.meowkotokenwidget\`, beside `~\.claude`, because Claude Code can run under a host that gives it a private copy
+* Settings, cache and alert history live in `%APPDATA%\HaoLogProbTokenWidget\`. The two files the relay shares with the widget
+  live in `~\.haologprobtokenwidget\`, beside `~\.claude`, because Claude Code can run under a host that gives it a private copy
   of `%APPDATA%`.
 
 ## Support
 
-MeowKO Token Widget is free. If it saves you a surprise limit, you can support its development at
-[buymeacoffee.com/hmeowko](https://buymeacoffee.com/hmeowko).
+HaoLogProb Token Widget is free. If it saves you a surprise limit, you can support its development at
+[Buy Me a Coffee](https://buymeacoffee.com/haologprob).
 
 <p align="center">
-  <a href="https://buymeacoffee.com/hmeowko"><img src="docs/images/support.png" width="272" alt="Buy MeowKO a coffee"></a>
+  <a href="https://buymeacoffee.com/haologprob"><img src="docs/images/support.png" width="299" alt="Buy HaoLogProb a coffee"></a>
 </p>
 
 ## License
 
-Copyright (C) 2026 MeowKO. MeowKO Token Widget is free software under the GNU General Public License v3.0: you may use,
+Copyright (C) 2026 HaoLogProb. HaoLogProb Token Widget is free software under the GNU General Public License v3.0: you may use,
 study, share and change it, and anything you distribute that is built on it must stay under the same license. See
 [LICENSE](LICENSE). Bug reports and ideas are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-Made by MeowKO, with support and contributions from CC.
+Made by HaoLogProb, with support and contributions from CC.
 
 ---
 

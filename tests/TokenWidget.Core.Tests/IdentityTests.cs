@@ -21,10 +21,10 @@ public partial class IdentityTests
     [GeneratedRegex(@"@?""(?:[^""\\]|\\.)*""")]
     private static partial Regex StringLiteral();
 
-    [GeneratedRegex("(?<!MeowKO)TokenWidget")]
+    [GeneratedRegex("(?<!HaoLogProb|MeowKO)TokenWidget")]
     private static partial Regex OldId();
 
-    [GeneratedRegex("(?<!MeowKO )Token Widget")]
+    [GeneratedRegex("(?<!HaoLogProb )Token Widget")]
     private static partial Regex OldName();
 
     [Fact]
@@ -40,12 +40,29 @@ public partial class IdentityTests
     }
 
     [Fact]
+    public void FormerName_OnlyInAppIdentity()
+    {
+        // 0.1.x was published as MeowKO Token Widget. Only the one constant that finds its data may still say so.
+        var hits = SourceFiles()
+            .Where(f => Path.GetFileName(f) != "AppIdentity.cs")
+            .SelectMany(f => File.ReadLines(f).Where(l => l.Contains("MeowKO", StringComparison.OrdinalIgnoreCase)).Select(l => Path.GetFileName(f) + ": " + l.Trim()));
+        Assert.Empty(hits);
+    }
+
+    [Fact]
+    public void AppPaths_Former_AreThe01xFolders()
+    {
+        Assert.EndsWith(@"\MeowKOTokenWidget", AppPaths.Former.Root);
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".meowkotokenwidget"), AppPaths.Former.RelayRoot);
+    }
+
+    [Fact]
     public void AppPaths_Default_UsesItsOwnFolders()
     {
-        Assert.EndsWith(@"\MeowKOTokenWidget", AppPaths.Default.Root);
+        Assert.EndsWith(@"\HaoLogProbTokenWidget", AppPaths.Default.Root);
         // The relay runs inside Claude Code, which a packaged host (the Claude desktop app) may give a private copy of
         // AppData. Both files the relay shares with the widget therefore live under the user profile, like ~/.claude.
-        var relay = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".meowkotokenwidget");
+        var relay = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".haologprobtokenwidget");
         Assert.Equal(relay, AppPaths.Default.RelayRoot);
         Assert.Equal(Path.Combine(relay, "claude-statusline.json"), AppPaths.Default.ClaudeStatusLineHandoff);
         Assert.Equal(Path.Combine(relay, "statusline-previous.json"), AppPaths.Default.ClaudeStatusLinePrevious);

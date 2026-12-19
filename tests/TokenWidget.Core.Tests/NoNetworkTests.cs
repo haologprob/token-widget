@@ -1,6 +1,6 @@
 namespace TokenWidget.Core.Tests;
 
-/// <summary>MeowKO Token Widget reads only what the tools hand it. No network client and no credential code may come back.</summary>
+/// <summary>HaoLogProb Token Widget reads only what the tools hand it. No network client and no credential code may come back.</summary>
 public class NoNetworkTests
 {
     /// <summary>Code that reaches the network or a credential. The plain word "cookie" may appear: the UI promises never

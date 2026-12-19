@@ -17,6 +17,11 @@ static class Program
         // One widget per Windows session.
         using var single = new Mutex(true, @"Local\" + AppIdentity.Id + ".SingleInstance", out var first);
         if (!first) return 0;
+        // A copy from before the rename counts as running too: quit it first, as with any update.
+        using var former = new Mutex(true, @"Local\" + AppIdentity.FormerId + ".SingleInstance", out var formerFree);
+        if (!formerFree) return 0;
+
+        if (!args.Contains("--fake-states")) FormerData.CopyOnce(AppPaths.Former, AppPaths.Default);
         return AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace()
             .StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
     }

@@ -1,4 +1,4 @@
-# Builds the download for a release into .\dist: MeowKOTokenWidget-win-x64.zip (the app, LICENSE and third-party notices) and its SHA-256.
+# Builds the download for a release into .\dist: HaoLogProbTokenWidget-win-x64.zip (the app, LICENSE and third-party notices) and its SHA-256.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $dist = Join-Path $root "dist"
@@ -31,11 +31,11 @@ foreach ($name in $notices.Keys) {
 }
 [IO.File]::WriteAllText((Join-Path $stage "THIRD-PARTY-NOTICES.txt"), ($text.ToString() -replace "`r?`n", "`r`n"), $utf8)
 
-$zip = Join-Path $dist "MeowKOTokenWidget-win-x64.zip"
+$zip = Join-Path $dist "HaoLogProbTokenWidget-win-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip
 Remove-Item $stage -Recurse -Force
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-[IO.File]::WriteAllText("$zip.sha256", "$hash  MeowKOTokenWidget-win-x64.zip`n", $utf8)
+[IO.File]::WriteAllText("$zip.sha256", "$hash  HaoLogProbTokenWidget-win-x64.zip`n", $utf8)
 "packaged $zip"
 "sha256 $hash"

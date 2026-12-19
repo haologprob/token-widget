@@ -24,7 +24,8 @@ static class Autostart
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
             if (on) key.SetValue(Name, Command);
-            else if (key.GetValue(Name) is not null) key.DeleteValue(Name);
+            else key.DeleteValue(Name, throwOnMissingValue: false);
+            key.DeleteValue(AppIdentity.FormerId, throwOnMissingValue: false); // or both versions would start
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or SecurityException) { }
     }

@@ -1,7 +1,7 @@
-MeowKO Token Widget: third-party notices
+HaoLogProb Token Widget: third-party notices
 ===================================
 
-MeowKO Token Widget is licensed under the GNU GPL v3.0 (see LICENSE). It includes the software below, which keeps its own
+HaoLogProb Token Widget is licensed under the GNU GPL v3.0 (see LICENSE). It includes the software below, which keeps its own
 licenses. The full texts follow.
 
 MIT License:

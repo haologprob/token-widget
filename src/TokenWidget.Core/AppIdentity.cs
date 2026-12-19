@@ -6,6 +6,10 @@ namespace TokenWidget.Core;
 /// </summary>
 public static class AppIdentity
 {
-    public const string Id = "MeowKOTokenWidget";
-    public const string DisplayName = "MeowKO Token Widget";
+    public const string Id = "HaoLogProbTokenWidget";
+
+    /// <summary>The ID of 0.1.0 to 0.1.3. Kept only to find the data, status line and Start with Windows entry they left.</summary>
+    public const string FormerId = "MeowKOTokenWidget";
+
+    public const string DisplayName = "HaoLogProb Token Widget";
 }
